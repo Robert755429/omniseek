@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniSeek — Motore di Ricerca AI</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #111827;
+            --panel-2: #1e293b;
+            --border: #283548;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --ok: #10b981;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 36px 20px 80px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 0;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            background: var(--panel);
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 1rem;
+            padding: 10px 14px;
+            outline: none;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-hover);
+            color: #ffffff;
+            padding: 12px 22px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent);
+            color: #061021;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0 28px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-ghost {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .btn-ghost:hover {
+            background: var(--panel-2);
+        }
+
+        .thread {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .card.user {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card.ai {
+            border-left: 4px solid var(--ok);
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.97rem;
+        }
+
+        .sources {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .source-item {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-decoration: none;
+            color: var(--text);
+            display: block;
+        }
+
+        .source-item:hover {
+            border-color: var(--accent);
+        }
+
+        .source-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .source-snippet {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 40px 16px;
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="brand">OmniSeek</h1>
+            <p class="subtitle">Motore di ricerca con rotazione automatica tra API AI e memoria condivisa</p>
+        </header>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="domanda"
+                placeholder="Chiedi o cerca qualsiasi argomento su OmniSeek..."
+                onkeydown="if (event.key === 'Enter') invia()"
+                autofocus
+            >
+            <button class="btn-primary" id="btnCerca" onclick="invia()">Cerca</button>
+        </div>
+
+        <div class="toolbar">
+            <span id="statoMemoria">Memoria locale attiva</span>
+            <div class="toolbar-actions">
+                <button class="btn-ghost" onclick="scaricaMemoria()">Esporta memoria (.json)</button>
+                <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">Importa memoria (.json)</button>
+                <button class="btn-ghost" onclick="resetMemoria()">Pulisci cronologia</button>
+                <input type="file" id="fileInput" accept=".json" style="display:none" onchange="caricaMemoriaFile(event)">
+            </div>
+        </div>
+
+        <div id="thread" class="thread"></div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "omniseek_memoria_v1";
+
+        let memoria = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            profilo: "L'utente preferisce risposte chiare, aggiornate dal web e in italiano.",
+            cronologia: []
+        };
+
+        function escapeHtml(testo) {
+            const div = document.createElement("div");
+            div.textContent = testo ?? "";
+            return div.innerHTML;
+        }
+
+        function salvaLocale() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(memoria));
+            const totale = memoria.cronologia.length;
+            document.getElementById("statoMemoria").textContent =
+                `Memoria locale: ${totale} messaggi salvati`;
+        }
+
+        function renderFonti(fonti) {
+            if (!Array.isArray(fonti) || fonti.length === 0) return "";
+            const cards = fonti.map((f, idx) => {
+                const safeUrl = /^https?:\/\//i.test(f.url || "") ? f.url : "#";
+                return `
+                    <a class="source-item" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
+                        <div class="source-title">[${idx + 1}] ${escapeHtml(f.titolo || "Fonte")}</div>
+                        <div class="source-snippet">${escapeHtml(f.estratto || safeUrl)}</div>
+                    </a>
+                `;
+            }).join("");
+            return `<div class="sources">${cards}</div>`;
+        }
+
+        function aggiornaUI() {
+            salvaLocale();
+            const thread = document.getElementById("thread");
+            thread.innerHTML = "";
+
+            if (memoria.cronologia.length === 0) {
+                thread.innerHTML = `
+                    <div class="empty">
+                        Scrivi una query qui sopra per avviare una ricerca con sintesi AI e fonti web.
+                    </div>
+                `;
+                return;
+            }
+
+            memoria.cronologia.forEach((msg) => {
+                const isUser = msg.role === "user";
+                const card = document.createElement("div");
+                card.className = `card ${isUser ? "user" : "ai"}`;
+
+                const etichetta = isUser
+                    ? "Tu"
+                    : `OmniSeek · ${msg.provider || "Memoria"}`;
+
+                card.innerHTML = `
+                    <div class="meta">
+                        <span>${escapeHtml(etichetta)}</span>
+                    </div>
+                    <div class="content">${escapeHtml(msg.content)}</div>
+                    ${!isUser ? renderFonti(msg.fonti) : ""}
+                `;
+                thread.appendChild(card);
+            });
+        }
+
+        async function invia() {
+            const input = document.getElementById("domanda");
+            const btn = document.getElementById("btnCerca");
+            const testo = input.value.trim();
+            if (!testo) return;
+
+            input.value = "";
+            btn.disabled = true;
+            btn.textContent = "Cerco...";
+
+            memoria.cronologia.push({ role: "user", content: testo });
+            aggiornaUI();
+
+            try {
+                const res = await fetch("/cerca", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ domanda: testo, memoria: memoria })
+                });
+                const dati = await res.json();
+
+                if (res.ok && dati.risposta) {
+                    memoria.cronologia.push({
+                        role: "assistant",
+                        content: dati.risposta,
+                        provider: dati.provider_usato,
+                        fonti: dati.fonti || []
+                    });
+                } else {
+                    memoria.cronologia.push({
+                        role: "assistant",
+                        content: `Errore: ${dati.errore || "Richiesta non riuscita."}`,
+                        provider: "Sistema",
+                        fonti: []
+                    });
+                }
+            } catch (_) {
+                memoria.cronologia.push({
+                    role: "assistant",
+                    content: "Errore di rete durante la connessione al server.",
+                    provider: "Sistema",
+                    fonti: []
+                });
+            }
+
+            aggiornaUI();
+            btn.disabled = false;
+            btn.textContent = "Cerca";
+            input.focus();
+        }
+
+        function scaricaMemoria() {
+            const blob = new Blob([JSON.stringify(memoria, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "omniseek_memoria.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function caricaMemoriaFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.cronologia)) {
+                        memoria = {
+                            profilo: parsed.profilo || memoria.profilo,
+                            cronologia: parsed.cronologia
+                        };
+                        aggiornaUI();
+                    } else {
+                        alert("File JSON non valido per OmniSeek.");
+                    }
+                } catch (_) {
+                    alert("Impossibile leggere il file selezionato.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function resetMemoria() {
+            memoria.cronologia = [];
+            aggiornaUI();
+        }
+
+        aggiornaUI();
+    </script>
+</body>
+</html>
