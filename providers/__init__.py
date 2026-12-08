@@ -9,3 +9,4 @@ def ottieni_pool_ai():
     pool.extend(mistral_provider.carica_provider())
     pool.extend(fallback_free.carica_provider())
     return pool
+    
